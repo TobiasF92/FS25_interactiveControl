@@ -24,7 +24,7 @@ For further informations: <a href="https://github.com/TobiasF92/FS25_interactive
 
 Changelog (1.3.0.0):
 - Added new handling of indoor and outdoor sounds when using the soundModifier
-- Added fading of outdoor sound samples when using the soundModifier and a door or window is opened 
+- Added fading of outdoor sound samples when using the soundModifier and a door or window is opened
 - Added 'excludeFromICSoundModifier' attribute to exclude single sound samples from the soundModifier
 - Fixed an issue where the value of 'delayedSoundAnimationTime' was not applied correctly
 
