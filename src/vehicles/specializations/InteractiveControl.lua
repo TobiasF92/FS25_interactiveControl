@@ -191,7 +191,7 @@ end
 function InteractiveControl:onPostLoad(savegame)
     local spec = self.spec_interactiveControl
 
-    if table.getn(spec.interactiveControllers) == 0 then
+    if table.size(spec.interactiveControllers) == 0 then
         SpecializationUtil.removeEventListener(self, "onReadStream", InteractiveControl)
         SpecializationUtil.removeEventListener(self, "onWriteStream", InteractiveControl)
         SpecializationUtil.removeEventListener(self, "onUpdateTick", InteractiveControl)
@@ -267,7 +267,7 @@ function InteractiveControl:onDelete()
         end
     end
 
-    if spec.interactiveTrigger ~= nil and spec.interactiveTrigger.node ~= nil then
+    if spec.interactiveTrigger ~= nil and spec.interactiveTrigger.node ~= nil and entityExists(spec.interactiveTrigger.node) then
         removeTrigger(spec.interactiveTrigger.node)
         spec.interactiveTrigger.node = nil
     end
