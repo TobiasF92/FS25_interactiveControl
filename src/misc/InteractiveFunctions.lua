@@ -86,7 +86,7 @@ function InteractiveFunctions.attacherJointsLoad(xmlFile, key, data, errorMsg)
 
     data.attacherJointIndices = xmlFile:getValue(key .. ".attacherJoint#indices", nil, true)
 
-    if data.attacherJointIndices == nil or table.getn(data.attacherJointIndices) <= 0 then
+    if data.attacherJointIndices == nil or table.size(data.attacherJointIndices) <= 0 then
         Logging.xmlWarning(xmlFile, "Failed to load attacherJoint indices, ignoring control\nSet value '%s.attacherJoint#indices' to use function: %s", key, key, errorMsg)
         return false
     end
@@ -125,7 +125,7 @@ end
 ---@return number|nil attacherJointIndex currently used attacherJoint index
 ---@return Vehicle|nil attachedObject currently used attached vehicle object
 function InteractiveFunctions.getAttacherJointObjectToUse(data, vehicle, validate)
-    if data.attacherJointIndices == nil or table.getn(data.attacherJointIndices) <= 0 then
+    if data.attacherJointIndices == nil or table.size(data.attacherJointIndices) <= 0 then
         data.currentAttacherIndex = nil
         data.currentAttachedObject = nil
 
