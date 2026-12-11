@@ -23,7 +23,7 @@ end
 
 function ICStateValueEvent:readStream(streamId, connection)
     self.object = NetworkUtil.readNodeObject(streamId)
-    self.index = streamReadInt8(streamId)
+    self.index = streamReadUIntN(streamId, InteractiveControl.NUM_BITS)
     self.stateValue = streamReadFloat32(streamId)
 
     self:run(connection)
@@ -31,7 +31,7 @@ end
 
 function ICStateValueEvent:writeStream(streamId, connection)
     NetworkUtil.writeNodeObject(streamId, self.object)
-    streamWriteInt8(streamId, self.index)
+    streamWriteUIntN(streamId, self.index, InteractiveControl.NUM_BITS)
     streamWriteFloat32(streamId, self.stateValue)
 end
 
