@@ -764,6 +764,29 @@ function InteractiveControl:onRegisterActionEvents(isActiveForInput, isActiveFor
 
         self:clearActionEventsTable(spec.actionEvents)
 
+        local spec_cylindered = self.spec_cylindered
+        if isActiveForInputIgnoreSelection and spec_cylindered ~= nil and next(spec.movingToolsToInteractiveController) ~= nil then
+            local blockedAxes = {}
+            for _, tool in ipairs(spec_cylindered.movingTools) do
+                local axis = tool.axisActionIndex
+
+                if axis == nil or spec_cylindered.actionEvents[axis] == nil then
+                    continue
+                end
+
+                if tool.controlGroupIndex == 0 or tool.controlGroupIndex == spec_cylindered.currentControlGroupIndex then
+                    local controller = spec.movingToolsToInteractiveController[tool]
+                    blockedAxes[axis] = blockedAxes[axis] ~= false and controller ~= nil and controller:getMovingToolIsInactive(tool)
+                end
+            end
+
+            for axis, blocked in pairs(blockedAxes) do
+                if blocked then
+                    self:removeActionEvent(spec_cylindered.actionEvents, axis)
+                end
+            end
+        end
+
         local settingState = g_currentMission.interactiveControl.settings:getSetting("IC_STATE")
         if isActiveForInputIgnoreSelection and #spec.interactiveControllers > 0 and self.spec_enterable ~= nil and settingState == InteractiveControlManager.SETTING_STATE_TOGGLE then
             local _, actionEventId = self:addActionEvent(spec.actionEvents, InputAction.IC_TOGGLE_STATE, self, InteractiveControl.actionEventToggleState, false, true, false, true, nil)

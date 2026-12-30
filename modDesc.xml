@@ -34,6 +34,7 @@ Changelog (1.3.0.0):
 - Fixed an issue where the value of 'delayedSoundAnimationTime' was not applied correctly
 - Fixed analog animations not being set to the correct state when loading a savegame
 - Fixed rare issue with more than 128 interactiveControls on a vehicle
+- Fixed an issue where movingTools disabled by Interactive Control could still be operated with the mouse on some vehicles
 
 Changelog (1.2.0.2):
 - Added translation for Espanol
@@ -87,6 +88,7 @@ Changelog (1.3.0.0):
 - Problem behoben, dass der Wert von 'delayedSoundAnimationTime' nicht korrekt übernommen wurde
 - Problem behoben, dass analoge Animationen beim Laden eines Spielstandes nicht auf den korrekten Zustand gesetzt wurden
 - Seltenes Problem behoben, wenn mehr als 128 interactiveControls an einem Fahrzeug vorhanden waren
+- Fehler behoben, durch den sich von IC deaktivierte movingTools bei einigen Fahrzeugen weiterhin mit der Maus bedienen ließen
 
 Changelog (1.2.0.2):
 - Spanische Übersetzung hinzugefügt
