@@ -244,6 +244,8 @@ function InteractiveController:loadFromXML(xmlFile, key, target, index)
 
             if movingTool ~= nil and isInactive then
                 self.movingToolsInactive[movingTool] = true
+            elseif isInactive then
+                Logging.xmlWarning(xmlFile, "Invalid moving tool '%s' load in interactiveAction '%s'", getName(mNode), movingToolKey)
             end
         end)
 
