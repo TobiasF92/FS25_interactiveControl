@@ -75,17 +75,24 @@ The documentation is not finished yet, but should be sufficient for experienced 
                         <restriction indices="1 2 .. n" name="string"/>
                     </configurationsRestrictions>
 
-                    <!-- You want to use some extra dashboards for your control? -->
-                    <!-- CONVERT INFO: currently not implemented -->
-                    <!-- There are three new valueTypes: ic_state (BOOLEAN) | ic_stateValue (FLOAT 0-1) | ic_action (in combination with 'raiseTime', 'activeTime', 'onICActivate', 'onICDeactivate')-->
-                    <dashboard activeTime="1" animName="string" baseColor="string" displayType="string" doInterpolation="false" emissiveScale="0.2" emitColor="string" font="DIGIT" fontThickness="1" groups="string" hasNormalMap="false" hiddenColor="string" idleValue="0" intensity="1" interpolationSpeed="0.005" maxRot="string" maxValueAnim="float" maxValueRot="float" maxValueSlider="float" minRot="string" minValueAnim="float" minValueRot="float" minValueSlider="float" node="node" numberColor="string" numbers="node" onICActivate="true" onICDeactivate="true" precision="1" raiseTime="1" rotAxis="float" textAlignment="RIGHT" textColor="string" textMask="00.0" textScaleX="1" textScaleY="1" textSize="0.03" valueType="string">
-                        <state rotation="x y z" scale="x y z" translation="x y z" value="1 2 .. n" visibility="boolean"/>
-                    </dashboard>
+                    <!-- Add FS25 dashboards directly to this controller. ic_state is a boolean, ic_stateValue ranges from 0 to 1. -->
+                    <dashboard displayType="EMITTER" node="indicator" valueType="ic_state" baseColor="WHITE" emitColor="GREEN" intensity="0.5"/>
+                    <dashboard displayType="ROT" node="lever" valueType="ic_stateValue" minRot="0 0 0" maxRot="0 0 40"/>
 
-                    <!-- You can change the active state of dashboards here.-->
-                    <!-- Keep in mind to set a value inactive in most entries, not all dashboards are working with the active state -->
-                    <!-- Keep in mind that only vanilla dashboard types are supported! -->
-                    <dependingDashboards animName="string" dashboardActive="true" dashboardInactive="true" dashboardValueActive="float" dashboardValueInactive="float" node="node" numbers="node"/>
+                    <!-- ic_action pulses on activation and/or deactivation. Times are in seconds.
+                         raiseTime applies to both travel directions. activeTime sets how long the peak is held. -->
+                    <dashboard displayType="ANIMATION" animName="buttonPress" valueType="ic_action" raiseTime="0.1" activeTime="0.2" onICActivate="true" onICDeactivate="true"/>
+
+                    <!-- CONVERT INFO: Replace dependingDashboards with dependingDashboard. Use activeWhenOn / activeWhenOff
+                         instead of dashboardActive / dashboardInactive and valueWhenOn / valueWhenOff instead of dashboardValueActive / dashboardValueInactive. -->
+                    <!-- Select one existing dashboard target per entry using node, numbers, animName or group.
+                         A group selects every display in that group. Original vehicle activation conditions still apply.
+                         Both active flags default to true. A false flag uses the display type's native inactive behavior.
+                         Omit a value to keep the vehicle's reading. Overrides apply only to active displays (0 = false for booleans). -->
+                    <dependingDashboard group="CAB_DISPLAY" activeWhenOff="false"/>
+                    <dependingDashboard node="rpmNeedle" valueWhenOff="0"/>
+                    <dependingDashboard numbers="numbersSpeed01" activeWhenOff="false"/>
+                    <dependingDashboard animName="displayAnimation" valueWhenOn="1" valueWhenOff="0"/>
 
                     <!-- You can block unused moving parts here -->
                     <dependingMovingPart isInactive="true" node="node"/>
@@ -135,8 +142,8 @@ The documentation is not finished yet, but should be sufficient for experienced 
 
 ### Sound modifier
 
-The `<soundModifier>` of an interactive control simulates opening of a door or window: While the 
-animation of the door is playing, the volume and lowpassGain of the outdoor sounds are being modified 
+The `<soundModifier>` of an interactive control simulates opening of a door or window: While the
+animation of the door is playing, the volume and lowpassGain of the outdoor sounds are being modified
 like they would in real life. If you close the door, the outdoor sounds become quieter and more muffled.
 Similarly, when a door is opened, the outdoor sounds then become louder and clearer.
 
@@ -150,7 +157,7 @@ Indoor sounds (turn light, interior engine sound, wipers etc.) are not modified.
 Besides the volume, the modifier interpolates the `lowpassGain` of an affected sample towards its own
 authored `outdoor` value, so with a fully opened door the outdoor sounds sound like they would in the outdoor camera.
 
-If a sample is classified as an outdoor sound but should not be modified, it can be excluded in the 
+If a sample is classified as an outdoor sound but should not be modified, it can be excluded in the
 vehicle's sound XML: Use the attribute `excludeFromICSoundModifier` (default `false`) to exclude a sample
 from the modifier as a whole, for both the volume and the `lowpassGain` handling:
 
@@ -168,59 +175,62 @@ This works on any sound sample, not only on `<motor>`, and it can also be set on
 
 ### FunctionOverview:
 
-| Function                                          | Description                                                         | Requirements             |
-|---------------------------------------------------|---------------------------------------------------------------------|--------------------------|
-| MOTOR_START_STOPP                                 | Toggle vehicle motor start and stop                                 |                          |
-| LIGHTS_TOGGLE                                     | Toggle lights on and off                                            |                          |
-| LIGHTS_WORKBACK_TOGGLE                            | Toggle worklights back on and off                                   |                          |
-| LIGHTS_WORKFRONT_TOGGLE                           | Toggle worklights front on and off                                  |                          |
-| LIGHTS_HIGHBEAM_TOGGLE                            | Toggle highbeamlights on and off                                    |                          |
-| LIGHTS_TURNLIGHT_HAZARD_TOGGLE                    | Toggle hazard lights on and off                                     |                          |
-| LIGHTS_TURNLIGHT_LEFT_TOGGLE                      | Toggle turnlight left on and off                                    |                          |
-| LIGHTS_TURNLIGHT_RIGHT_TOGGLE                     | Toggle turnlight right on and off                                   |                          |
-| LIGHTS_BEACON_TOGGLE                              | Toggle beaconlight on and off                                       |                          |
-| LIGHTS_PIPE_TOGGLE                                | Toggle pipelight on and off                                         |                          |
-| AUTOMATIC_STEERING_TOGGLE                         | Toggle automatic steering on and off                                |                          |
-| AUTOMATIC_STEERING_LINES_TOGGLE                   | Show/hide automatic steering lines                                  |                          |
-| CRUISE_CONTROL_TOGGLE                             | Toggle cruise control on and off                                    |                          |
-| DRIVE_DIRECTION_TOGGLE                            | Toggle vehicle drive direction                                      |                          |
-| COVER_TOGGLE                                      | Toggle cover state                                                  |                          |
-| RADIO_TOGGLE                                      | Toggle radio on/off                                                 |                          |
-| RADIO_CHANNEL_NEXT                                | Next radio channel                                                  |                          |
-| RADIO_CHANNEL_PREVIOUS                            | Previous radio channel                                              |                          |
-| RADIO_ITEM_NEXT                                   | Next radio item                                                     |                          |
-| RADIO_ITEM_PREVIOUS                               | Previous radio item                                                 |                          |
-| REVERSEDRIVING_TOGGLE                             | Toggle vehicle reverse driving                                      |                          |
-| ATTACHERJOINTS_LIFT_LOWER                         | Lift/lower first selected implement in indices                      | ".attacherJoint#indices" |
-| TURN_ON_OFF                                       | Turn on/off vehicle                                                 |                          |
-| ATTACHERJOINTS_TURN_ON_OFF                        | Turn on/off first selected implement in indices                     | ".attacherJoint#indices" |
-| FOLDING_TOGGLE                                    | Fold/unfold vehicle                                                 |                          |
-| ATTACHERJOINTS_FOLDING_TOGGLE                     | Fold/unfold first selected implement in indices                     | ".attacherJoint#indices" |
-| PIPE_FOLDING_TOGGLE                               | Fold/unfold pipe                                                    |                          |
-| DISCHARGE_TOGGLE                                  | Toggle discharging on vehicle                                       |                          |
-| ATTACHERJOINTS_DISCHARGE_TOGGLE                   | Toggle discharging on selected attacherJoint if in 'indices'        | ".attacherJoint#indices" |
-| CRABSTEERING_TOGGLE                               | Toggle crab steering mode to next mode                              |                          |
-| VARIABLE_WORK_WIDTH_LEFT_INCREASE                 | Increase work width left                                            |                          |
-| VARIABLE_WORK_WIDTH_LEFT_DECREASE                 | Decrease work width left                                            |                          |
-| ATTACHERJOINTS_VARIABLE_WORK_WIDTH_LEFT_INCREASE  | Increase work width left on selected attacherJoint if in 'indices'  | ".attacherJoint#indices" |
-| ATTACHERJOINTS_VARIABLE_WORK_WIDTH_LEFT_DECREASE  | Decrease work width left on selected attacherJoint if in 'indices'  | ".attacherJoint#indices" |
-| VARIABLE_WORK_WIDTH_RIGHT_INCREASE                | Increase work width right                                           |                          |
-| VARIABLE_WORK_WIDTH_RIGHT_DECREASE                | Decrease work width right                                           |                          |
-| ATTACHERJOINTS_VARIABLE_WORK_WIDTH_RIGHT_INCREASE | Increase work width right on selected attacherJoint if in 'indices' | ".attacherJoint#indices" |
-| ATTACHERJOINTS_VARIABLE_WORK_WIDTH_RIGHT_DECREASE | Decrease work width right on selected attacherJoint if in 'indices' | ".attacherJoint#indices" |
-| VARIABLE_WORK_WIDTH_TOGGLE                        | Toggle work width                                                   |                          |
-| ATTACHERJOINTS_VARIABLE_WORK_WIDTH_TOGGLE         | Toggle work width on selected attacherJoint if in 'indices'         | ".attacherJoint#indices" |
-| ATTACHERJOINTS_ATTACH_DETACH                      | Attach or detach vehicle on attacherJoint if in 'indices'           | ".attacherJoint#indices" |
-| BALER_TOGGLE_SIZE                                 | Toggle bale size                                                    |                          |
-| BALER_DROP_BALE                                   | Drop bale from baler                                                |                          |
-| BALER_TOGGLE_AUTOMATIC_DROP                       | Toggle automatic bale drop from baler                               |                          |
-| BALEWRAPPER_DROP_BALE                             | Drop bale from bale wrapper                                         |                          |
-| BALEWRAPPER_TOGGLE_AUTOMATIC_DROP                 | Toggle automatic bale drop from bale wrapper                        |                          |
+| Function                                            | Description                                                         | Requirements             |
+|-----------------------------------------------------|---------------------------------------------------------------------|--------------------------|
+| `MOTOR_START_STOPP`                                 | Toggle vehicle motor start and stop                                 |                          |
+| `LIGHTS_TOGGLE`                                     | Toggle lights on and off                                            |                          |
+| `LIGHTS_WORKBACK_TOGGLE`                            | Toggle worklights back on and off                                   |                          |
+| `LIGHTS_WORKFRONT_TOGGLE`                           | Toggle worklights front on and off                                  |                          |
+| `LIGHTS_HIGHBEAM_TOGGLE`                            | Toggle highbeamlights on and off                                    |                          |
+| `LIGHTS_TURNLIGHT_HAZARD_TOGGLE`                    | Toggle hazard lights on and off                                     |                          |
+| `LIGHTS_TURNLIGHT_LEFT_TOGGLE`                      | Toggle turnlight left on and off                                    |                          |
+| `LIGHTS_TURNLIGHT_RIGHT_TOGGLE`                     | Toggle turnlight right on and off                                   |                          |
+| `LIGHTS_BEACON_TOGGLE`                              | Toggle beaconlight on and off                                       |                          |
+| `LIGHTS_PIPE_TOGGLE`                                | Toggle pipelight on and off                                         |                          |
+| `AUTOMATIC_STEERING_TOGGLE`                         | Toggle automatic steering on and off                                |                          |
+| `AUTOMATIC_STEERING_LINES_TOGGLE`                   | Show/hide automatic steering lines                                  |                          |
+| `CRUISE_CONTROL_TOGGLE`                             | Toggle cruise control on and off                                    |                          |
+| `DRIVE_DIRECTION_TOGGLE`                            | Toggle vehicle drive direction                                      |                          |
+| `COVER_TOGGLE`                                      | Toggle cover state                                                  |                          |
+| `RADIO_TOGGLE`                                      | Toggle radio on/off                                                 |                          |
+| `RADIO_CHANNEL_NEXT`                                | Next radio channel                                                  |                          |
+| `RADIO_CHANNEL_PREVIOUS`                            | Previous radio channel                                              |                          |
+| `RADIO_ITEM_NEXT`                                   | Next radio item                                                     |                          |
+| `RADIO_ITEM_PREVIOUS`                               | Previous radio item                                                 |                          |
+| `REVERSEDRIVING_TOGGLE`                             | Toggle vehicle reverse driving                                      |                          |
+| `ATTACHERJOINTS_LIFT_LOWER`                         | Lift/lower first selected implement in indices                      | ".attacherJoint#indices" |
+| `TURN_ON_OFF`                                       | Turn on/off vehicle                                                 |                          |
+| `ATTACHERJOINTS_TURN_ON_OFF`                        | Turn on/off first selected implement in indices                     | ".attacherJoint#indices" |
+| `FOLDING_TOGGLE`                                    | Fold/unfold vehicle                                                 |                          |
+| `ATTACHERJOINTS_FOLDING_TOGGLE`                     | Fold/unfold first selected implement in indices                     | ".attacherJoint#indices" |
+| `PIPE_FOLDING_TOGGLE`                               | Fold/unfold pipe                                                    |                          |
+| `DISCHARGE_TOGGLE`                                  | Toggle discharging on vehicle                                       |                          |
+| `ATTACHERJOINTS_DISCHARGE_TOGGLE`                   | Toggle discharging on selected attacherJoint if in 'indices'        | ".attacherJoint#indices" |
+| `CRABSTEERING_TOGGLE`                               | Toggle crab steering mode to next mode                              |                          |
+| `VARIABLE_WORK_WIDTH_LEFT_INCREASE`                 | Increase work width left                                            |                          |
+| `VARIABLE_WORK_WIDTH_LEFT_DECREASE`                 | Decrease work width left                                            |                          |
+| `ATTACHERJOINTS_VARIABLE_WORK_WIDTH_LEFT_INCREASE`  | Increase work width left on selected attacherJoint if in 'indices'  | ".attacherJoint#indices" |
+| `ATTACHERJOINTS_VARIABLE_WORK_WIDTH_LEFT_DECREASE`  | Decrease work width left on selected attacherJoint if in 'indices'  | ".attacherJoint#indices" |
+| `VARIABLE_WORK_WIDTH_RIGHT_INCREASE`                | Increase work width right                                           |                          |
+| `VARIABLE_WORK_WIDTH_RIGHT_DECREASE`                | Decrease work width right                                           |                          |
+| `ATTACHERJOINTS_VARIABLE_WORK_WIDTH_RIGHT_INCREASE` | Increase work width right on selected attacherJoint if in 'indices' | ".attacherJoint#indices" |
+| `ATTACHERJOINTS_VARIABLE_WORK_WIDTH_RIGHT_DECREASE` | Decrease work width right on selected attacherJoint if in 'indices' | ".attacherJoint#indices" |
+| `VARIABLE_WORK_WIDTH_TOGGLE`                        | Toggle work width                                                   |                          |
+| `ATTACHERJOINTS_VARIABLE_WORK_WIDTH_TOGGLE`         | Toggle work width on selected attacherJoint if in 'indices'         | ".attacherJoint#indices" |
+| `ATTACHERJOINTS_ATTACH_DETACH`                      | Attach or detach vehicle on attacherJoint if in 'indices'           | ".attacherJoint#indices" |
+| `BALER_TOGGLE_SIZE`                                 | Toggle bale size                                                    |                          |
+| `BALER_DROP_BALE`                                   | Drop bale from baler                                                |                          |
+| `BALER_TOGGLE_AUTOMATIC_DROP`                       | Toggle automatic bale drop from baler                               |                          |
+| `BALEWRAPPER_DROP_BALE`                             | Drop bale from bale wrapper                                         |                          |
+| `BALEWRAPPER_TOGGLE_AUTOMATIC_DROP`                 | Toggle automatic bale drop from bale wrapper                        |                          |
 
-**External Mods**:
+#### External mods
 
-| -/- | -/- | -/- |
-|-----|-----|-----|
+| Function                         | Description                                                                                 |
+|----------------------------------|---------------------------------------------------------------------------------------------|
+| `VTP_TIRE_PRESSURE_TOGGLE_FRONT` | Switch the front axle between road and field mode.                                          |
+| `VTP_TIRE_PRESSURE_TOGGLE_REAR`  | Switch the rear axle between road and field mode.                                           |
+| `VTP_TIRE_PRESSURE_TOGGLE_ALL`   | Switch both axles together. If their modes differ, the first press puts both in field mode. |
 
 
 ## Copyright

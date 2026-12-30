@@ -99,6 +99,10 @@ function InteractiveControl.registerEventListeners(vehicleType)
 end
 
 function InteractiveControl.registerOverwrittenFunctions(vehicleType)
+    if SpecializationUtil.hasSpecialization(Dashboard, vehicleType.specializations) then
+        SpecializationUtil.registerOverwrittenFunction(vehicleType, "getIsDashboardGroupActive", InteractiveControl.getIsDashboardGroupActive)
+        SpecializationUtil.registerOverwrittenFunction(vehicleType, "loadDashboardFromXML", InteractiveControl.loadDashboardFromXML)
+    end
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getIsActive", InteractiveControl.getIsActive)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getIsMovingToolActive", InteractiveControl.getIsMovingToolActive)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getIsMovingPartActive", InteractiveControl.getIsMovingPartActive)
@@ -135,7 +139,6 @@ function InteractiveControl:onLoad(savegame)
     spec.state = false
     spec.interactiveControllers = {}
     spec.interactiveTrigger = {}
-    -- spec.interactiveControlDependingDashboards = {}
 
     spec.movingToolsToInteractiveController = {}
     spec.movingPartsToInteractiveController = {}
@@ -152,10 +155,6 @@ function InteractiveControl:onLoad(savegame)
             if interactiveController:loadFromXML(self.xmlFile, interactiveControlKey, self, #spec.interactiveControllers + 1)
                 and interactiveController.index <= InteractiveControl.NUM_MAX_CONTROLS then
                 table.insert(spec.interactiveControllers, interactiveController)
-
-                -- for _, dependingDashboard in ipairs(interactiveController.dependingDashboards) do
-                --     spec.interactiveControlDependingDashboards[dependingDashboard.identifier] = dependingDashboard
-                -- end
 
                 local dependingMovingTools = interactiveController:getMovingTools()
                 if dependingMovingTools ~= nil then
@@ -353,6 +352,11 @@ end
 ---@param isSelected boolean true if vehicle is selected
 function InteractiveControl:onPostUpdate(dt, isActiveForInput, isActiveForInputIgnoreSelection, isSelected)
     local spec = self.spec_interactiveControl
+    if spec.pendingDashboardUpdates ~= nil then
+        local dashboards = spec.pendingDashboardUpdates
+        spec.pendingDashboardUpdates = nil
+        self:updateDashboards(dashboards, 0, true)
+    end
 
     for _, interactiveController in ipairs(spec.interactiveControllers) do
         interactiveController:updatePendingStateChange()
@@ -871,4 +875,48 @@ function InteractiveControl:getIsMovingPartActive(superFunc, movingPart)
     end
 
     return superFunc(self, movingPart)
+end
+
+---Let FS25 propagate group changes to all displays, including external compounds.
+function InteractiveControl:getIsDashboardGroupActive(superFunc, group)
+    local spec = self.spec_interactiveControl
+    if spec ~= nil and spec.dashboardGroupActors ~= nil then
+        local actors = spec.dashboardGroupActors[group.name]
+        if actors ~= nil then
+            for _, actor in ipairs(actors) do
+                if not actor.activationGroup.isActive then
+                    return false
+                end
+            end
+        end
+    end
+
+    return superFunc(self, group)
+end
+
+---Bind each completed dashboard before FS25 assigns it to its update collection.
+function InteractiveControl:loadDashboardFromXML(superFunc, xmlFile, key, dashboard, valueType, components, i3dMappings, ...)
+    if not superFunc(self, xmlFile, key, dashboard, valueType, components, i3dMappings, ...) then
+        return false
+    end
+
+    local spec = self.spec_interactiveControl
+
+    if spec ~= nil and spec.dashboardActors ~= nil then
+        local matched = false
+        for _, actor in ipairs(spec.dashboardActors) do
+            if actor:matchesDashboard(dashboard, xmlFile, key, components, i3dMappings) then
+                actor:bindDashboard(dashboard)
+                matched = true
+            end
+        end
+
+        if matched then
+            spec.pendingDashboardUpdates = spec.pendingDashboardUpdates or {}
+            table.insert(spec.pendingDashboardUpdates, dashboard)
+            self:raiseActive()
+        end
+    end
+
+    return true
 end

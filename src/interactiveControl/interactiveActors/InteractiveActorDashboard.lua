@@ -13,7 +13,9 @@ local interactiveActorDashboard_mt = Class(InteractiveActorDashboard, Interactiv
 
 -- Set input types to vehicle
 InteractiveActorDashboard.INPUT_TYPES = { InteractiveController.INPUT_TYPES.VEHICLE }
-InteractiveActorDashboard.KEY_NAME = "dashboard"
+-- DashboardValueType loads all matching entries below the controller key.
+InteractiveActorDashboard.USE_ITERATION = false
+local valueTypes = { "ic_state", "ic_stateValue", "ic_action" }
 
 ---Register DASHBOARD interactive actor
 InteractiveActor.registerInteractiveActor("DASHBOARD", InteractiveActorDashboard)
@@ -25,20 +27,12 @@ InteractiveActor.registerInteractiveActor("DASHBOARD", InteractiveActorDashboard
 function InteractiveActorDashboard.registerXMLPaths(schema, basePath, controllerPath)
     InteractiveActorDashboard:superClass().registerXMLPaths(schema, basePath, controllerPath)
 
-    Dashboard.registerDashboardXMLPaths(schema, controllerPath, "ic_state | ic_stateValue | ic_action")
+    Dashboard.registerDashboardXMLPaths(schema, controllerPath, valueTypes)
+    basePath = controllerPath .. ".dashboard(?)"
     schema:register(XMLValueType.TIME, basePath .. "#raiseTime", "(IC) Time to raise dashboard active", 1.0)
     schema:register(XMLValueType.TIME, basePath .. "#activeTime", "(IC) Time to hold dashboard active", 1.0)
     schema:register(XMLValueType.BOOL, basePath .. "#onICActivate", "(IC) Use dashboard on activate ic action", true)
     schema:register(XMLValueType.BOOL, basePath .. "#onICDeactivate", "(IC) Use dashboard on deactivate ic action", true)
-
-    --     -- register depending dashboards
-    --     schema:register(XMLValueType.NODE_INDEX, interactiveControlPath .. ".dependingDashboards(?)#node", "Dashboard node")
-    --     schema:register(XMLValueType.NODE_INDEX, interactiveControlPath .. ".dependingDashboards(?)#numbers", "Dashboard numbers")
-    --     schema:register(XMLValueType.STRING, interactiveControlPath .. ".dependingDashboards(?)#animName", "Dashboard animName")
-    --     schema:register(XMLValueType.BOOL, interactiveControlPath .. ".dependingDashboards(?)#dashboardActive", "(IC) Dashboard state while control is active", true)
-    --     schema:register(XMLValueType.BOOL, interactiveControlPath .. ".dependingDashboards(?)#dashboardInactive", "(IC) Dashboard state while control is inactive", true)
-    --     schema:register(XMLValueType.FLOAT, interactiveControlPath .. ".dependingDashboards(?)#dashboardValueActive", "(IC) Dashboard value while control is active")
-    --     schema:register(XMLValueType.FLOAT, interactiveControlPath .. ".dependingDashboards(?)#dashboardValueInactive", "(IC) Dashboard value while control is inactive")
 end
 
 ---Creates new instance of InteractiveActorDashboard
@@ -63,164 +57,101 @@ function InteractiveActorDashboard:loadFromXML(xmlFile, key, target, interactive
         return false
     end
 
-    if target.setDashboardsDirty == nil then
+    if not target.isClient or not interactiveController:isEnabled() or not xmlFile:hasProperty(key .. ".dashboard") then
+        return true
+    end
+
+    if target.registerDashboardValueType == nil then
+        Logging.xmlWarning(xmlFile, "Vehicle does not support dashboards at '%s'", key)
         return false
     end
 
-    if target.loadDashboardsFromXML ~= nil then
-        target:loadDashboardsFromXML(xmlFile, key, {
-            valueFunc = "state",
-            valueTypeToLoad = "ic_state",
-            valueObject = interactiveController
-        })
-        target:loadDashboardsFromXML(xmlFile, key, {
-            valueFunc = InteractiveController.getStateValue,
-            valueTypeToLoad = "ic_stateValue",
-            valueObject = interactiveController
-        })
-        target:loadDashboardsFromXML(xmlFile, key, {
-            maxFunc = 1,
-            minFunc = 0,
-            valueTypeToLoad = "ic_action",
-            valueObject = self,
-            valueFunc = InteractiveActorDashboard.getInteractiveControlDashboardValue,
-            additionalAttributesFunc = InteractiveActorDashboard.interactiveControlDashboardAttributes
-        })
-    end
-
-    -- load depending dashboards from xml
-    -- interactiveController.dependingDashboards = {}
-    -- if self.spec_dashboard then
-    --     local spec_dashboard = self.spec_dashboard
-
-    --     ---Returns dashboard by possible identifiers
-    --     ---@param dashboards table dashboard interactiveController
-    --     ---@param _dNode number dashboard node
-    --     ---@param _dNumber number dashboard number node
-    --     ---@param _dAnimName string dashboard animation name
-    --     ---@return table|nil dashboard
-    --     ---@return any identifier
-    --     local function getDashboardByIdentifier(dashboards, _dNode, _dNumber, _dAnimName)
-    --         for _, dashboardI in ipairs(dashboards) do
-    --             if _dNode ~= nil and dashboardI.node ~= nil and dashboardI.node == _dNode then
-    --                 return dashboardI, _dNode
-    --             end
-    --             if _dNumber ~= nil and dashboardI.numbers ~= nil and dashboardI.numbers == _dNumber then
-    --                 return dashboardI, _dNumber
-    --             end
-    --             if _dAnimName ~= nil and dashboardI.animName ~= nil and dashboardI.animName == _dAnimName then
-    --                 return dashboardI, _dAnimName
-    --             end
-    --         end
-
-    --         return nil, nil
-    --     end
-
-    --     xmlFile:iterate(key .. ".dependingDashboards", function(_, dashboardKey)
-    --         local dashboardNode = xmlFile:getValue(dashboardKey .. "#node", nil, self.components, self.i3dMappings)
-    --         local dashboardNumbers = xmlFile:getValue(dashboardKey .. "#numbers", nil, self.components, self.i3dMappings)
-    --         local dashboardAnimName = xmlFile:getValue(dashboardKey .. "#animName")
-
-    --         local dashboard, identifier = getDashboardByIdentifier(spec_dashboard.dashboards, dashboardNode, dashboardNumbers, dashboardAnimName)
-    --         if dashboard == nil then
-    --             dashboard, identifier = getDashboardByIdentifier(spec_dashboard.criticalDashboards, dashboardNode, dashboardNumbers, dashboardAnimName)
-    --         end
-
-    --         if dashboard ~= nil then
-    --             local dependingDashboard = {
-    --                 dashboard = dashboard,
-    --                 identifier = identifier,
-    --                 interactiveControl = interactiveController,
-    --                 dashboardActive = xmlFile:getValue(dashboardKey .. "#dashboardActive", true),
-    --                 dashboardInactive = xmlFile:getValue(dashboardKey .. "#dashboardInactive", true),
-    --                 dashboardValueActive = xmlFile:getValue(dashboardKey .. "#dashboardValueActive"),
-    --                 dashboardValueInactive = xmlFile:getValue(dashboardKey .. "#dashboardValueInactive"),
-    --             }
-
-    --             table.addElement(interactiveController.dependingDashboards, dependingDashboard)
-    --         end
-    --     end)
-    -- end
-
-
+    self.controllerKey = key
     return true
 end
 
----Updates interactive actor by stateValue
----@param stateValue number InteractiveController stateValue
----@param forced? boolean Forced update if is true
----@param noEventSend? boolean Don't send an event
-function InteractiveActorDashboard:updateState(stateValue, forced, noEventSend)
-    InteractiveActorDashboard:superClass().updateState(self, stateValue, forced, noEventSend)
+---Register once per value type and controller before FS25 loads the vehicle dashboards.
+function InteractiveActorDashboard:postLoad(savegame)
+    if self.controllerKey == nil then
+        return
+    end
 
-    -- update dashboards
+    local controller = self.interactiveController
+    local used = {}
+    self.xmlFile:iterate(self.controllerKey .. ".dashboard", function(_, key)
+        local name = self.xmlFile:getValue(key .. "#valueType")
+        if name == "ic_state" or name == "ic_stateValue" or name == "ic_action" then
+            used[name] = true
+        else
+            Logging.xmlWarning(self.xmlFile, "Unknown IC dashboard valueType '%s' at '%s'", tostring(name), key)
+        end
+    end)
+
+    for _, name in ipairs(valueTypes) do
+        if used[name] then
+            local valueType = DashboardValueType.new("interactiveControl" .. controller.index, name)
+            valueType:setXMLKey(self.controllerKey)
+            if name == "ic_state" then
+                valueType:setValue(controller, InteractiveController.getStateBool)
+            elseif name == "ic_stateValue" then
+                valueType:setValue(controller, InteractiveController.getStateValue)
+                valueType:setRange(0, 1)
+            else
+                valueType:setValue(self, InteractiveActorDashboard.getInteractiveControlDashboardValue)
+                valueType:setRange(0, 1)
+                valueType:setAdditionalFunctions(function(_, xmlFile, key, dashboard)
+                    return self:interactiveControlDashboardAttributes(xmlFile, key, dashboard)
+                end)
+            end
+            self.target:registerDashboardValueType(valueType)
+        end
+    end
+end
+
+function InteractiveActorDashboard:updateState(stateValue, forced, noEventSend)
+    if self.controllerKey == nil then
+        return
+    end
+
+    if self.actionDuration ~= nil and not forced and not self.interactiveController.readingInitialState then
+        self.actionStartTime = g_currentMission.time
+        self.target:setVehicleMaxUpdateTime(self.actionStartTime + self.actionDuration)
+    end
     self.target:setDashboardsDirty()
 end
 
----Load dashboard attributes for interactive control
----@param xmlFile XMLFile Instance of XMLFile
----@param key string XML key to load from
----@param dashboard table dashboard
----@param isActive boolean is dashboard active
----@return boolean loaded returns true if loaded, false otherwise
-function InteractiveActorDashboard:interactiveControlDashboardAttributes(xmlFile, key, dashboard, isActive)
-    dashboard.raiseTime = xmlFile:getValue(key .. "#raiseTime", 1.0)
-    dashboard.activeTime = xmlFile:getValue(key .. "#activeTime", 1.0)
+function InteractiveActorDashboard:interactiveControlDashboardAttributes(xmlFile, key, dashboard)
+    dashboard.raiseTime = math.max(0, xmlFile:getValue(key .. "#raiseTime") or 1000)
+    dashboard.activeTime = math.max(0, xmlFile:getValue(key .. "#activeTime") or 1000)
     dashboard.onICActivate = xmlFile:getValue(key .. "#onICActivate", true)
     dashboard.onICDeactivate = xmlFile:getValue(key .. "#onICDeactivate", true)
-
-    return dashboard.onICActivate or dashboard.onICDeactivate
+    self.actionDuration = math.max(self.actionDuration or 0, 2 * dashboard.raiseTime + dashboard.activeTime)
+    return true
 end
 
----Returns current dashboard value of interactive control
----@param dashboard table dashboard
----@return number value value between 0 and 1
+---Animate a momentary control from its idle position and back.
 function InteractiveActorDashboard:getInteractiveControlDashboardValue(dashboard)
-    ---@type InteractiveController
-    local interactiveController = self.interactiveController
-    if interactiveController.lastChangeTime == nil then
-        return dashboard.idleValue
+    local idle = dashboard.idleValue or 0
+    local state = self.interactiveController:getStateBool()
+    if self.actionStartTime == nil or (state and not dashboard.onICActivate) or (not state and not dashboard.onICDeactivate) then
+        return idle
     end
 
-    local state = interactiveController:getStateBool()
-    local useDashboard = (state and dashboard.onICActivate) or (not state and dashboard.onICDeactivate)
-    if not useDashboard then
-        return dashboard.idleValue
+    local elapsed = g_currentMission.time - self.actionStartTime
+    local rise = dashboard.raiseTime
+    local endTime = 2 * rise + dashboard.activeTime
+    if elapsed < 0 or elapsed >= endTime then
+        return idle
     end
 
-    local time = g_currentMission.time - interactiveController.lastChangeTime
-    local raiseTime = dashboard.raiseTime
-    local activeTime = dashboard.activeTime
-
-    local value = 0
-    if time <= raiseTime then
-        -- raise time to active
-        value = time / raiseTime
-    elseif time <= (raiseTime + activeTime) then
-        -- time active
-        value = 1
-    elseif time <= (2 * raiseTime + activeTime) then
-        -- lower time to idle
-        value = 1 - (time - raiseTime - activeTime) / raiseTime
+    local progress = 1
+    if rise > 0 then
+        progress = math.min(1, elapsed / rise, (endTime - elapsed) / rise)
     end
 
-    if dashboard.idleValue ~= 0 then
-        local direction = state and 1 or -1
-        value = dashboard.idleValue + direction * (1 - dashboard.idleValue) * value
+    local peak = 1
+    if not state and idle > 0 then
+        peak = 0
     end
-
-    return value
+    return idle + (peak - idle) * progress
 end
-
--- ---Returns depending dashboard by identifier
--- ---@param identifier any dashboard identifier
--- ---@return table|nil dependingDashboard
--- function InteractiveActorDashboard:getICDashboardByIdentifier(identifier)
---     local spec = self.spec_interactiveControl
-
---     if identifier == nil or identifier == "" then
---         return nil
---     end
-
---     return spec.interactiveControlDependingDashboards[identifier]
--- end

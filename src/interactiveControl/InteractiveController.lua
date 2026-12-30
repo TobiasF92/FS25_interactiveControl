@@ -435,7 +435,9 @@ end
 ---@param connection number connection
 function InteractiveController:readStream(streamId, connection)
     local stateValue = streamReadFloat32(streamId)
+    self.readingInitialState = true
     self:setStateValue(stateValue, nil, nil, true)
+    self.readingInitialState = false
 end
 
 ---Called on server side on join
