@@ -352,6 +352,12 @@ end
 ---@param isActiveForInputIgnoreSelection boolean true if vehicle is active for input, ignore the selection
 ---@param isSelected boolean true if vehicle is selected
 function InteractiveControl:onPostUpdate(dt, isActiveForInput, isActiveForInputIgnoreSelection, isSelected)
+    local spec = self.spec_interactiveControl
+
+    for _, interactiveController in ipairs(spec.interactiveControllers) do
+        interactiveController:updatePendingStateChange()
+    end
+
     -- raise active if is outdoor active
     if self:isOutdoorActive() then
         self:raiseActive()

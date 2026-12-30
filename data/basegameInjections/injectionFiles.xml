@@ -1,10 +1,11 @@
 <files>
     <file path="data/basegameInjections/vehicles/caseIH.xml"/>
+    <file path="data/basegameInjections/vehicles/daimlerTrucKPack.xml"/>
     <file path="data/basegameInjections/vehicles/deutzFahr.xml"/>
     <file path="data/basegameInjections/vehicles/fendt.xml"/>
+    <file path="data/basegameInjections/vehicles/goeweil.xml"/>
     <file path="data/basegameInjections/vehicles/johnDeere.xml"/>
     <file path="data/basegameInjections/vehicles/masseyFerguson.xml"/>
+    <file path="data/basegameInjections/vehicles/merlo.xml"/>
     <file path="data/basegameInjections/vehicles/valtra.xml"/>
-    <file path="data/basegameInjections/vehicles/goeweil.xml"/>
-    <file path="data/basegameInjections/vehicles/daimlerTrucKPack.xml"/>
 </files>

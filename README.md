@@ -97,6 +97,9 @@ The documentation is not finished yet, but should be sufficient for experienced 
                     <!-- CONVERT INFO: blocking now happens by use of minLimit and maxLimit of depending control-->
                     <dependingInteractiveControl index="int" minLimit="0.0" maxLimit="1.0"/>
 
+                    <!-- When this control is switched on, close control 2 and wait for its animation to reach 0 -->
+                    <dependingInteractiveControl index="2" setStateOn="1" setStateValue="0" waitForAnimation="windowAnimation"/>
+
                     <!-- Modify sound here, sounds are being modified by volume aswell as lowpassGain -->
                     <!-- The modifier only affects outdoor sounds. Indoor sounds are not modified -->
                     <!-- If you want to exlude a specific sound, use attribute 'excludeFromICSoundModifier'  -->

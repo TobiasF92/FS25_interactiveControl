@@ -482,6 +482,8 @@ end
 ---@param forced? boolean Forced state value set
 ---@param noEventSend? boolean Don't send an event
 function InteractiveController:setStateValue(stateValue, updateStates, forced, noEventSend)
+    self.pendingStateChange = nil
+
     if type(stateValue) == 'boolean' then
         stateValue = stateValue and 1.0 or 0.0
     end
@@ -500,13 +502,37 @@ function InteractiveController:setStateValue(stateValue, updateStates, forced, n
     end
 end
 
+---Requests a live state change, allowing actors to defer it until their prerequisites are ready.
+function InteractiveController:requestStateValue(stateValue, noEventSend)
+    if type(stateValue) == 'boolean' then
+        stateValue = stateValue and 1.0 or 0.0
+    end
+
+    if math.abs(stateValue - self.stateValue) > InteractiveController.STATE_VALUE_THRESHOLD
+        and not self:isInteractiveBasePredicateAllowed('prepareStateChange', true, false, false, stateValue, noEventSend) then
+        self.pendingStateChange = { stateValue = stateValue, noEventSend = noEventSend }
+        self.target:raiseActive()
+        return
+    end
+
+    self:setStateValue(stateValue, nil, nil, noEventSend)
+end
+
+---Retries an outstanding live request after vehicle animations have updated.
+function InteractiveController:updatePendingStateChange()
+    local pending = self.pendingStateChange
+    if pending ~= nil then
+        self:requestStateValue(pending.stateValue, pending.noEventSend)
+    end
+end
+
 ---Toggle control if not analog
 function InteractiveController:toggleStateValue()
     if self:isAnalog() then
         return
     end
 
-    self:setStateValue(not self:getStateBool())
+    self:requestStateValue(not self:getStateBool())
 end
 
 ---Changes analog control state value in direction
@@ -517,7 +543,7 @@ function InteractiveController:changeAnalogStateValueInDirection(direction)
     end
 
     local stateValue = math.clamp(self.stateValue + self.analogSpeed * direction, 0.0, 1.0)
-    self:setStateValue(stateValue)
+    self:requestStateValue(stateValue)
 end
 
 ---Executes controller, based on analog or not

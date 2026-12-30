@@ -40,7 +40,10 @@ function ICStateValueEvent:run(connection)
         g_server:broadcastEvent(self, false, connection, self.object)
     end
 
-    self.object:setInteractiveControllerStateValueByIndex(self.index, self.stateValue, nil, nil, true)
+    local controller = self.object:getInteractiveControllerByIndex(self.index)
+    if controller ~= nil then
+        controller:requestStateValue(self.stateValue, true)
+    end
 end
 
 function ICStateValueEvent.sendEvent(object, index, stateValue, noEventSend)
