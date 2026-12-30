@@ -1,0 +1,166 @@
+<data>
+    <vehicle xmlFilename="data/vehicles/merlo/ew25/ew25.xml">
+        <xml key="vehicle">
+            <xml key=".animations">
+                <!-- doorLeftAnimation -->
+                <xml key=".animation(2)">
+                    <entry type="string" key="#name" value="doorLeftAnimation"/>
+
+                    <xml key=".part(0)">
+                        <entry type="string" key="#node" value="0>0|6|1"/>
+                        <entry type="float" key="#startTime" value="0.0"/>
+                        <entry type="float" key="#endTime" value="1.0"/>
+                        <entry type="string" key="#startRot" value="0 0 0"/>
+                        <entry type="string" key="#endRot" value="0 168 0"/>
+                    </xml>
+                    <xml key=".part(1)">
+                        <entry type="string" key="#interactiveControlIndex" value="1"/>
+                        <entry type="float" key="#startTime" value="0.0"/>
+                        <entry type="float" key="#endTime" value="0.01"/>
+                        <entry type="bool" key="#interactiveControlBlocked" value="false"/>
+                    </xml>
+                    <xml key=".part(2)">
+                        <entry type="string" key="#interactiveControlIndex" value="1"/>
+                        <entry type="float" key="#startTime" value="0.02"/>
+                        <entry type="float" key="#endTime" value="0.99999"/>
+                        <entry type="bool" key="#interactiveControlBlocked" value="true"/>
+                    </xml>
+                    <xml key=".part(3)">
+                        <entry type="string" key="#interactiveControlIndex" value="1"/>
+                        <entry type="float" key="#startTime" value="0.999991"/>
+                        <entry type="float" key="#endTime" value="1.0"/>
+                        <entry type="bool" key="#interactiveControlBlocked" value="false"/>
+                    </xml>
+                </xml>
+
+                <!-- doorWindowLeftAnimation -->
+                <xml key=".animation(3)">
+                    <entry type="string" key="#name" value="doorWindowLeftAnimation"/>
+
+                    <xml key=".part(0)">
+                        <entry type="string" key="#node" value="0>0|6|1|0"/>
+                        <entry type="float" key="#startTime" value="0.0"/>
+                        <entry type="float" key="#endTime" value="1.0"/>
+                        <entry type="string" key="#startRot" value="0 0 0"/>
+                        <entry type="string" key="#endRot" value="0 180 0"/>
+                    </xml>
+                    <xml key=".part(1)">
+                        <entry type="string" key="#interactiveControlIndex" value="2"/>
+                        <entry type="float" key="#startTime" value="0.0"/>
+                        <entry type="float" key="#endTime" value="0.01"/>
+                        <entry type="bool" key="#interactiveControlBlocked" value="false"/>
+                    </xml>
+                    <xml key=".part(2)">
+                        <entry type="string" key="#interactiveControlIndex" value="2"/>
+                        <entry type="float" key="#startTime" value="0.02"/>
+                        <entry type="float" key="#endTime" value="0.99999"/>
+                        <entry type="bool" key="#interactiveControlBlocked" value="true"/>
+                    </xml>
+                    <xml key=".part(3)">
+                        <entry type="string" key="#interactiveControlIndex" value="2"/>
+                        <entry type="float" key="#startTime" value="0.999991"/>
+                        <entry type="float" key="#endTime" value="1.0"/>
+                        <entry type="bool" key="#interactiveControlBlocked" value="false"/>
+                    </xml>
+                </xml>
+            </xml>
+
+            <xml key=".interactiveControl.interactiveControls">
+                <!-- outdoorTrigger -->
+                <xml key=".outdoorTrigger">
+                    <entry type="string" key="#linkNode" value="0>"/>
+                    <entry type="string" key="#filename" value="SHARED_INTERACTIVE_TRIGGER"/>
+                </xml>
+
+                <!-- doorLeft -->
+                <xml key=".interactiveControl(0)">
+                    <entry type="string" key="#posText" value="$l10n_actionIC_closeDoor"/>
+                    <entry type="string" key="#negText" value="$l10n_actionIC_openDoor"/>
+
+                    <xml key=".clickPoint(0)">
+                        <entry type="string" key="#linkNode" value="0>0|6|1"/>
+                        <entry type="string" key="#translation" value="-0.077 -0.324 0.494"/>
+                        <entry type="string" key="#rotation" value="136.623 -23.389 -174.219"/>
+                        <entry type="float" key="#size" value="0.04"/>
+                        <entry type="string" key="#type" value="INDOOR"/>
+                        <entry type="bool" key="#alignToCamera" value="false"/>
+                    </xml>
+                    <xml key=".clickPoint(1)">
+                        <entry type="string" key="#linkNode" value="0>0|6|1"/>
+                        <entry type="string" key="#translation" value="0.048 -0.081 -0.021"/>
+                        <entry type="string" key="#rotation" value="158.446 69.071 -180"/>
+                        <entry type="float" key="#size" value="0.04"/>
+                        <entry type="string" key="#type" value="INDOOR"/>
+                        <entry type="bool" key="#alignToCamera" value="false"/>
+                    </xml>
+                    <xml key=".clickPoint(2)">
+                        <entry type="string" key="#linkNode" value="0>0|6|1"/>
+                        <entry type="string" key="#translation" value="-0.077 -0.324 0.494"/>
+                        <entry type="string" key="#rotation" value="-20 -90 0"/>
+                        <entry type="float" key="#size" value="0.04"/>
+                        <entry type="string" key="#type" value="OUTDOOR"/>
+                        <entry type="bool" key="#alignToCamera" value="false"/>
+                    </xml>
+                    <xml key=".clickPoint(3)">
+                        <entry type="string" key="#linkNode" value="0>0|6|1"/>
+                        <entry type="string" key="#translation" value="0.024 -0.478 0.876"/>
+                        <entry type="float" key="#size" value="0.04"/>
+                        <entry type="string" key="#type" value="OUTDOOR"/>
+                    </xml>
+
+                    <xml key=".animation(0)">
+                        <entry type="string" key="#name" value="doorLeftAnimation"/>
+                        <entry type="float" key="#speedScale" value="0.75"/>
+                        <entry type="float" key="#initTime" value="0.0"/>
+                    </xml>
+
+                    <xml key=".dependingInteractiveControl(0)">
+                        <entry type="int" key="#index" value="2"/>
+                        <entry type="float" key="#setStateOn" value="1.0"/>
+                        <entry type="float" key="#setStateValue" value="0.0"/>
+                        <entry type="string" key="#waitForAnimation" value="doorWindowLeftAnimation"/>
+                    </xml>
+
+                    <entry type="float" key=".soundModifier#indoorFactor" value="2.0"/>
+                    <entry type="float" key=".soundModifier#delayedSoundAnimationTime" value="0.1"/>
+                </xml>
+
+                <!-- doorWindowLeft -->
+                <xml key=".interactiveControl(1)">
+                    <entry type="string" key="#posText" value="$l10n_actionIC_closeWindow"/>
+                    <entry type="string" key="#negText" value="$l10n_actionIC_openWindow"/>
+
+                    <xml key=".clickPoint(0)">
+                        <entry type="string" key="#linkNode" value="0>0|6|1|0"/>
+                        <entry type="string" key="#translation" value="-0.059 -0.347 0.823"/>
+                        <entry type="string" key="#rotation" value="147.181 -17.441 -180"/>
+                        <entry type="string" key="#animName" value="doorLeftAnimation"/>
+                        <entry type="float" key="#animMaxLimit" value="0.0"/>
+                        <entry type="float" key="#size" value="0.04"/>
+                        <entry type="string" key="#type" value="INDOOR"/>
+                        <entry type="bool" key="#alignToCamera" value="false"/>
+                    </xml>
+                    <xml key=".clickPoint(1)">
+                        <entry type="string" key="#linkNode" value="0>0|6|1|0"/>
+                        <entry type="string" key="#translation" value="0.046 -0.278 -0.002"/>
+                        <entry type="string" key="#rotation" value="143.704 51.018 174.638"/>
+                        <entry type="string" key="#animName" value="doorLeftAnimation"/>
+                        <entry type="float" key="#animMaxLimit" value="0.0"/>
+                        <entry type="float" key="#size" value="0.04"/>
+                        <entry type="string" key="#type" value="INDOOR"/>
+                        <entry type="bool" key="#alignToCamera" value="false"/>
+                    </xml>
+
+                    <xml key=".animation(0)">
+                        <entry type="string" key="#name" value="doorWindowLeftAnimation"/>
+                        <entry type="float" key="#speedScale" value="0.75"/>
+                        <entry type="float" key="#initTime" value="0.0"/>
+                    </xml>
+
+                    <entry type="float" key=".soundModifier#indoorFactor" value="2.0"/>
+                    <entry type="float" key=".soundModifier#delayedSoundAnimationTime" value="0.1"/>
+                </xml>
+            </xml>
+        </xml>
+    </vehicle>
+</data>
