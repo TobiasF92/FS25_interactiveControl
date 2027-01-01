@@ -204,6 +204,7 @@ This works on any sound sample, not only on `<motor>`, and it can also be set on
 | `FOLDING_TOGGLE`                                    | Fold/unfold vehicle                                                 |                          |
 | `ATTACHERJOINTS_FOLDING_TOGGLE`                     | Fold/unfold first selected implement in indices                     | ".attacherJoint#indices" |
 | `PIPE_FOLDING_TOGGLE`                               | Fold/unfold pipe                                                    |                          |
+| `COMBINE_CHOPPER_TOGGLE`                            | Switch between straw swath (on) and chopping (off) on combines      |                          |
 | `DISCHARGE_TOGGLE`                                  | Toggle discharging on vehicle                                       |                          |
 | `ATTACHERJOINTS_DISCHARGE_TOGGLE`                   | Toggle discharging on selected attacherJoint if in 'indices'        | ".attacherJoint#indices" |
 | `CRABSTEERING_TOGGLE`                               | Toggle crab steering mode to next mode                              |                          |
