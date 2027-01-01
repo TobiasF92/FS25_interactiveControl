@@ -66,6 +66,11 @@ function InteractiveActorDependingController:loadFromXML(xmlFile, key, target, i
     self.index = index
     self.minLimit = xmlFile:getValue(key .. "#minLimit", 0.0)
     self.maxLimit = xmlFile:getValue(key .. "#maxLimit", 1.0)
+    if self.minLimit > self.maxLimit then
+        Logging.xmlWarning(xmlFile, "minLimit exceeds maxLimit at '%s', ignoring depending control", key)
+        return false
+    end
+
     self.setStateOn = xmlFile:getValue(key .. "#setStateOn", 1.0)
     self.setStateValue = xmlFile:getValue(key .. "#setStateValue")
     self.waitForAnimation = xmlFile:getValue(key .. "#waitForAnimation")
@@ -133,6 +138,10 @@ function InteractiveActorDependingController:getStateValueByDependingController(
     end
 
     local dependingStateValue = self.dependingInteractiveController:getStateValue()
+
+    if self.minLimit == self.maxLimit then
+        return dependingStateValue == self.minLimit and 1 or 0
+    end
 
     return math.clamp((dependingStateValue - self.minLimit) / (self.maxLimit - self.minLimit), 0.0, 1.0)
 end

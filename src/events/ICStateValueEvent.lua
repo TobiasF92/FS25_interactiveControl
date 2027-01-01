@@ -1,13 +1,13 @@
 ---@class ICStateValueEvent : Event
 ICStateValueEvent = {}
 
-local icStateValueEvent_mt = Class(ICStateValueEvent, Event)
+local ICStateValueEvent_mt = Class(ICStateValueEvent, Event)
 
 InitEventClass(ICStateValueEvent, "ICStateValueEvent")
 
 ---@return ICStateValueEvent
 function ICStateValueEvent.emptyNew()
-    local self = Event.new(icStateValueEvent_mt)
+    local self = Event.new(ICStateValueEvent_mt)
     return self
 end
 
@@ -36,14 +36,22 @@ function ICStateValueEvent:writeStream(streamId, connection)
 end
 
 function ICStateValueEvent:run(connection)
+    if self.object == nil or self.object.getInteractiveControllerByIndex == nil
+        or self.index < 1 or self.index > InteractiveControl.NUM_MAX_CONTROLS
+        or not (self.stateValue >= 0 and self.stateValue <= 1) then
+        return
+    end
+
+    local controller = self.object:getInteractiveControllerByIndex(self.index)
+    if controller == nil then
+        return
+    end
+
     if not connection:getIsServer() then
         g_server:broadcastEvent(self, false, connection, self.object)
     end
 
-    local controller = self.object:getInteractiveControllerByIndex(self.index)
-    if controller ~= nil then
-        controller:requestStateValue(self.stateValue, true)
-    end
+    controller:requestStateValue(self.stateValue, true)
 end
 
 function ICStateValueEvent.sendEvent(object, index, stateValue, noEventSend)

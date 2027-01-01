@@ -97,11 +97,11 @@ function InteractiveController.registerXMLPaths(schema, basePath)
 
     -- register depending movingTools
     schema:register(XMLValueType.NODE_INDEX, basePath .. ".dependingMovingTool(?)#node", "Moving tool node")
-    schema:register(XMLValueType.BOOL, basePath .. ".dependingMovingTool(?)#isInactive", "(IC) Is moving tool active while control is configured", true)
+    schema:register(XMLValueType.BOOL, basePath .. ".dependingMovingTool(?)#isInactive", "(IC) Disable moving tool while this control is enabled", true)
 
-    -- register depending movingTools
+    -- register depending movingParts
     schema:register(XMLValueType.NODE_INDEX, basePath .. ".dependingMovingPart(?)#node", "Moving part node")
-    schema:register(XMLValueType.BOOL, basePath .. ".dependingMovingPart(?)#isInactive", "(IC) Is moving part active while control is configured", true)
+    schema:register(XMLValueType.BOOL, basePath .. ".dependingMovingPart(?)#isInactive", "(IC) Disable moving part while this control is enabled", true)
 
     -- register sound modifier
     schema:register(XMLValueType.FLOAT, basePath .. ".soundModifier#indoorFactor", "Indoor sound modifier factor for active interactive control")
@@ -235,29 +235,27 @@ function InteractiveController:loadFromXML(xmlFile, key, target, index)
     self.movingToolsInactive = {}
     self.movingPartsInactive = {}
 
-    if target.getMovingToolByNode ~= nil then
-        -- load inactive movingTools from xml
-        xmlFile:iterate(key .. ".dependingMovingTool", function(_, movingToolKey)
-            local mNode = xmlFile:getValue(movingToolKey .. "#node", nil, target.components, target.i3dMappings)
-            local isInactive = xmlFile:getValue(movingToolKey .. "#isInactive")
-            local movingTool = target:getMovingToolByNode(mNode)
-
-            if movingTool ~= nil and isInactive then
-                self.movingToolsInactive[movingTool] = true
-            elseif isInactive then
-                Logging.xmlWarning(xmlFile, "Invalid moving tool '%s' load in interactiveAction '%s'", getName(mNode), movingToolKey)
+    if self:isEnabled() then
+        local function loadDependency(dependencyKey, lookup, inactive)
+            if not xmlFile:getValue(dependencyKey .. "#isInactive", true) then
+                return
             end
+
+            local path = dependencyKey .. "#node"
+            local node = xmlFile:getValue(path, nil, target.components, target.i3dMappings)
+            local entry = node ~= nil and node ~= 0 and lookup ~= nil and lookup(target, node)
+            if entry then
+                inactive[entry] = true
+            else
+                Logging.xmlWarning(xmlFile, "Could not resolve node '%s' for '%s'", xmlFile:getString(path) or "<missing>", dependencyKey)
+            end
+        end
+
+        xmlFile:iterate(key .. ".dependingMovingTool", function(_, dependencyKey)
+            loadDependency(dependencyKey, target.getMovingToolByNode, self.movingToolsInactive)
         end)
-
-        -- load inactive movingParts from xml
-        xmlFile:iterate(key .. ".dependingMovingPart", function(_, movingPartKey)
-            local mNode = xmlFile:getValue(movingPartKey .. "#node", nil, target.components, target.i3dMappings)
-            local isInactive = xmlFile:getValue(movingPartKey .. "#isInactive")
-            local movingPart = target:getMovingPartByNode(mNode)
-
-            if movingPart ~= nil and isInactive then
-                self.movingPartsInactive[movingPart] = true
-            end
+        xmlFile:iterate(key .. ".dependingMovingPart", function(_, dependencyKey)
+            loadDependency(dependencyKey, target.getMovingPartByNode, self.movingPartsInactive)
         end)
     end
 
