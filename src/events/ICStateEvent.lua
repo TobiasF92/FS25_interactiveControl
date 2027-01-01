@@ -1,13 +1,13 @@
 ---@class ICStateEvent : Event
 ICStateEvent = {}
 
-local icStateEvent_mt = Class(ICStateEvent, Event)
+local ICStateEvent_mt = Class(ICStateEvent, Event)
 
 InitEventClass(ICStateEvent, "ICStateEvent")
 
 ---@return ICStateEvent
 function ICStateEvent.emptyNew()
-    local self = Event.new(icStateEvent_mt)
+    local self = Event.new(ICStateEvent_mt)
     return self
 end
 
@@ -32,6 +32,10 @@ function ICStateEvent:writeStream(streamId, connection)
 end
 
 function ICStateEvent:run(connection)
+    if self.object == nil or self.object.activateInteractiveControl == nil then
+        return
+    end
+
     if not connection:getIsServer() then
         g_server:broadcastEvent(self, false, connection, self.object)
     end

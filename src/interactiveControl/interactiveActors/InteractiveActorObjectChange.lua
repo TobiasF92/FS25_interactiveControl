@@ -73,7 +73,7 @@ function InteractiveActorObjectChange:updateState(stateValue, forced, noEventSen
     local state = stateValue > 0.5
 
     if self.target:isa(Vehicle) then
-        ObjectChangeUtil.setObjectChanges(self.changeObjects, state, self.target, self.setMovingToolDirty)
+        ObjectChangeUtil.setObjectChanges(self.changeObjects, state, self.target, self.target.setMovingToolDirty)
     elseif self.target:isa(Placeable) then
         ObjectChangeUtil.setObjectChanges(self.changeObjects, state, self.target)
     end

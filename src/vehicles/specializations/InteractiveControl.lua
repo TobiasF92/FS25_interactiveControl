@@ -17,7 +17,7 @@ InteractiveControl.CONTROLLER_TEXT_DIRTY_TIME = 1000 -- ms
 InteractiveControl.SOUND_FALLBACK = 1.0
 
 InteractiveControl.INTERACTIVE_CONTROL_BASE_XML_KEY = "vehicle.interactiveControl"
-InteractiveControl.INTERACTIVE_CONTROL_BASE_CONFIG_XML_KEY = "vehicle.interactiveControl.interactiveControlConfigurations.interactiveControlConfiguration(?)"
+InteractiveControl.INTERACTIVE_CONTROL_BASE_CONFIG_XML_KEY = "vehicle.interactiveControl.interactiveControlConfigurations.interactiveControlConfiguration"
 
 function InteractiveControl.prerequisitesPresent(specializations)
     return true
@@ -33,7 +33,7 @@ function InteractiveControl.initSpecialization()
 
     for _, basePath in ipairs({
         InteractiveControl.INTERACTIVE_CONTROL_BASE_XML_KEY,
-        InteractiveControl.INTERACTIVE_CONTROL_BASE_CONFIG_XML_KEY
+        InteractiveControl.INTERACTIVE_CONTROL_BASE_CONFIG_XML_KEY .. "(?)"
     }) do
         InteractiveController.registerXMLPaths(schema, basePath .. ".interactiveControls.interactiveControl(?)")
 
@@ -146,14 +146,18 @@ function InteractiveControl:onLoad(savegame)
     local interactiveControlConfigurationId = Utils.getNoNil(self.configurations.interactiveControl, 1)
 
     for _, baseKey in ipairs({
-        "vehicle.interactiveControl.interactiveControls",
-        string.format("vehicle.interactiveControl.interactiveControlConfigurations.interactiveControlConfiguration(%d).interactiveControls", interactiveControlConfigurationId - 1)
+        InteractiveControl.INTERACTIVE_CONTROL_BASE_XML_KEY .. ".interactiveControls",
+        string.format(InteractiveControl.INTERACTIVE_CONTROL_BASE_CONFIG_XML_KEY .. '(%d).interactiveControls', interactiveControlConfigurationId - 1)
     }) do
         self.xmlFile:iterate(baseKey .. ".interactiveControl", function(_, interactiveControlKey)
+            if #spec.interactiveControllers >= InteractiveControl.NUM_MAX_CONTROLS then
+                Logging.xmlWarning(self.xmlFile, "Interactive control limit of %d reached, ignoring '%s'", InteractiveControl.NUM_MAX_CONTROLS, interactiveControlKey)
+                return
+            end
+
             local interactiveController = InteractiveController.new(g_currentMission.interactiveControl.modName, g_currentMission.interactiveControl.modDirectory)
 
-            if interactiveController:loadFromXML(self.xmlFile, interactiveControlKey, self, #spec.interactiveControllers + 1)
-                and interactiveController.index <= InteractiveControl.NUM_MAX_CONTROLS then
+            if interactiveController:loadFromXML(self.xmlFile, interactiveControlKey, self, #spec.interactiveControllers + 1) then
                 table.insert(spec.interactiveControllers, interactiveController)
 
                 local dependingMovingTools = interactiveController:getMovingTools()
