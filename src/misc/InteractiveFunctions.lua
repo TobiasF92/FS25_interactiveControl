@@ -921,6 +921,38 @@ InteractiveFunctions.addFunction("PIPE_FOLDING_TOGGLE", {
     end
 })
 
+---FUNCTION_COMBINE_CHOPPER_TOGGLE
+local function canToggleCombineChopper(target)
+    local spec_combine = target.spec_combine
+
+    if spec_combine == nil or spec_combine.swath == nil or spec_combine.chopper == nil then
+        return false
+    end
+
+    return spec_combine.swath.isAvailable
+        and spec_combine.chopper.isAvailable
+        and (not spec_combine.chopper.isPowered or target:getIsPowered())
+end
+
+InteractiveFunctions.addFunction("COMBINE_CHOPPER_TOGGLE", {
+    posFunc = function(target, data, noEventSend)
+        if not noEventSend and canToggleCombineChopper(target) then
+            Combine.actionEventToggleChopper(target)
+        end
+    end,
+    updateFunc = function(target)
+        if target.spec_combine ~= nil then
+            return target.spec_combine.isSwathActive
+        end
+    end,
+    isBlockedFunc = canToggleCombineChopper,
+    forcedActionText = function(target)
+        if target.spec_combine ~= nil then
+            return g_i18n:getText(target.spec_combine.isSwathActive and "action_disableStrawSwath" or "action_enableStrawSwath")
+        end
+    end
+})
+
 ---FUNCTION_DISCHARGE_TOGGLE
 InteractiveFunctions.addFunction("DISCHARGE_TOGGLE", {
     posFunc = function(target, data, noEventSend)

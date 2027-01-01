@@ -30,6 +30,7 @@ Changelog (1.3.0.0):
 - Added Merlo EW25 IC support
 - Added state value request
 - Added/Fixed Dashboard handling
+- Added COMBINE_CHOPPER_TOGGLE function to toggle between swathing and chopper on combines
 - Optimized depending controller actor
 - Fixed an issue where the value of 'delayedSoundAnimationTime' was not applied correctly
 - Fixed analog animations not being set to the correct state when loading a savegame
@@ -83,6 +84,7 @@ Changelog (1.3.0.0):
 - LIGHTS_TYPES_TOGGLE Funktion hinzugefügt, um bestimmte Lichttypen eines Fahrzeugs umzuschalten
 - Unterstützung für Merlo EW25 hinzugefügt
 - Anfragen zum Ändern von Controller-Zuständen hinzugefügt
+- COMBINE_CHOPPER_TOGGLE zum Umschalten zwischen Strohablage und Häckseln bei Mähdreschern hinzugefügt
 - Dashboard-Steuerung erweitert und Fehler behoben
 - Actor für Controller-Abhängigkeiten optimiert
 - Problem behoben, dass der Wert von 'delayedSoundAnimationTime' nicht korrekt übernommen wurde
