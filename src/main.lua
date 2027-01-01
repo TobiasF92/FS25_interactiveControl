@@ -57,7 +57,7 @@ local function isLoaded()
 end
 
 ---Load the mod.
-local function load(mission)
+local function loadMission(mission)
     assert(modEnvironment == nil)
     modEnvironment = InteractiveControlManager.new(mission, g_inputBinding, g_i18n, modName, modDirectory)
 
@@ -210,7 +210,7 @@ end
 ---Initialize the mod
 local function init()
     FSBaseMission.delete = Utils.appendedFunction(FSBaseMission.delete, unload)
-    Mission00.load = Utils.prependedFunction(Mission00.load, load)
+    Mission00.load = Utils.prependedFunction(Mission00.load, loadMission)
 
     TypeManager.validateTypes = Utils.prependedFunction(TypeManager.validateTypes, validateTypes)
     SoundManager.getModifierFactor = Utils.overwrittenFunction(SoundManager.getModifierFactor, getModifierFactor)
